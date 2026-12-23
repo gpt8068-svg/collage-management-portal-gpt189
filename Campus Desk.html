@@ -1,0 +1,576 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Campus Desk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: always-dark navigation rail on the left, light/dark content canvas on the right; auth is a two-pane card with a dark blueprint panel */
+:root{
+  --bg:#eaeef4; --surface:#ffffff; --surface2:#f4f6fa; --fg:#101a28; --muted:#5a6a7c; --line:#d9e0ea;
+  --accent:#3355f0; --accent-fg:#ffffff; --accent-soft:#e4e9fd;
+  --ok:#14803c; --ok-soft:#dbf3e3; --bad:#c0392b; --bad-soft:#fbe4e0; --warn:#9a6700; --warn-soft:#fbefcf;
+  --b-cse:#3355f0; --b-ece:#0a9484; --b-amt:#d9731a;
+  --side:#0b1322; --side-fg:#c9d3e2; --side-dim:#7f8ea5; --side-hi:#16233b;
+  --shadow:0 1px 2px rgba(16,26,40,.06),0 8px 24px -12px rgba(16,26,40,.18);
+  --f-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#080e19; --surface:#111b2b; --surface2:#16233a; --fg:#e7edf5; --muted:#93a3b6; --line:#233349;
+  --accent:#7d98ff; --accent-fg:#0a1020; --accent-soft:#1d2a52;
+  --ok:#58c47f; --ok-soft:#153625; --bad:#ff8e80; --bad-soft:#3f1f1b; --warn:#e8b94a; --warn-soft:#38300f;
+  --b-cse:#7d98ff; --b-ece:#4fd1c0; --b-amt:#f0a35e;
+  --side:#060b15; --side-hi:#111c30; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#080e19; --surface:#111b2b; --surface2:#16233a; --fg:#e7edf5; --muted:#93a3b6; --line:#233349;
+  --accent:#7d98ff; --accent-fg:#0a1020; --accent-soft:#1d2a52;
+  --ok:#58c47f; --ok-soft:#153625; --bad:#ff8e80; --bad-soft:#3f1f1b; --warn:#e8b94a; --warn-soft:#38300f;
+  --b-cse:#7d98ff; --b-ece:#4fd1c0; --b-amt:#f0a35e;
+  --side:#060b15; --side-hi:#111c30; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--f-body);margin:0;padding-block:0}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;line-height:1.12;letter-spacing:-.01em}
+h2{font-size:1.7rem;font-weight:700}h3{font-size:1.08rem;font-weight:700}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{background:var(--accent);color:var(--accent-fg);border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center;transition:transform .12s,filter .12s}
+.btn:hover{filter:brightness(1.1)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--accent);filter:none}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:6px}
+.btn.danger{background:var(--bad);color:#fff}
+input,select{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-width:0}
+input:disabled{background:var(--surface2);color:var(--muted)}
+label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:500;color:var(--muted)}
+.tag{display:inline-block;font:500 11.5px var(--f-mono);padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);letter-spacing:.02em}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.bad{background:var(--bad-soft);color:var(--bad)}.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface2)}
+th{font:500 11.5px var(--f-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1 1 140px;min-width:0}
+.row>.fit{flex:0 0 auto}
+.form{display:flex;flex-direction:column;gap:13px}
+.err{color:var(--bad);font-size:13px;min-height:1em}
+.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.avatar{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;font:700 12px var(--f-display);color:#fff;flex:none;letter-spacing:.02em}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.who>div{min-width:0}
+/* ===== auth ===== */
+.auth,.create{min-height:100vh;display:grid;place-items:center;padding:32px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px))}
+.auth-card{width:100%;max-width:960px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);border-radius:20px;overflow:hidden;background:var(--surface);box-shadow:0 30px 80px -30px rgba(10,20,50,.5);border:1px solid var(--line);animation:rise .5s both}
+.auth-side{position:relative;color:#eaf0ff;padding:38px 32px;display:flex;flex-direction:column;justify-content:space-between;gap:36px;overflow:hidden;
+  background:radial-gradient(120% 90% at 0% 0%,#2a45c9 0%,transparent 60%),radial-gradient(90% 80% at 100% 100%,#0a8f82 0%,transparent 55%),#0b1322}
+.auth-side::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(160deg,#000 10%,transparent 80%)}
+.auth-side>*{position:relative}
+.auth-side h1{font-size:2.5rem;font-weight:800;margin-top:10px}
+.auth-side p{margin:0;opacity:.8;max-width:34ch}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#5d7bff,#19c3b0);display:grid;place-items:center;font:800 20px var(--f-display);color:#fff;flex:none}
+.feat{display:grid;gap:10px;font-size:13.5px}
+.feat div{display:flex;gap:10px;align-items:center}
+.feat svg{color:#7ee7da}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips span{font:500 12px var(--f-mono);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:3px 10px}
+.auth-main{padding:32px;display:flex;flex-direction:column;gap:18px}
+.seg{display:flex;background:var(--surface2);border-radius:10px;padding:4px;gap:4px}
+.seg button{flex:1;background:transparent;border:0;padding:8px 6px;cursor:pointer;font-weight:500;color:var(--muted);border-radius:7px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--accent);font-weight:600;box-shadow:var(--shadow)}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rolebtn{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:3px;transition:border-color .15s}
+.rolebtn:hover:not(:disabled){border-color:var(--accent)}
+.rolebtn span{font-size:12px;color:var(--muted);line-height:1.3}
+.rolebtn[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);background:var(--accent-soft)}
+.rolebtn:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:760px){.auth-card{grid-template-columns:1fr}.auth-side{padding:26px;gap:22px}.auth-main{padding:24px 20px}.roles{grid-template-columns:1fr}}
+/* ===== app shell ===== */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:var(--side-fg);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:22px;
+  padding:22px 14px 16px max(14px,env(safe-area-inset-left,0px))}
+.brandrow{display:flex;align-items:center;gap:11px;padding:0 6px}
+.brandrow b{font:700 1.15rem var(--f-display);color:#fff;line-height:1.1;overflow-wrap:anywhere}
+.nav{display:flex;flex-direction:column;gap:3px;flex:1;overflow-y:auto}
+.nav .lbl{font:500 10.5px var(--f-mono);letter-spacing:.12em;color:var(--side-dim);padding:6px 10px 4px;text-transform:uppercase}
+.nav button{display:flex;align-items:center;gap:11px;background:transparent;border:0;color:var(--side-fg);padding:10px 12px;border-radius:9px;cursor:pointer;text-align:left;font-weight:500;position:relative}
+.nav button:hover{background:var(--side-hi)}
+.nav button[aria-selected="true"]{background:var(--side-hi);color:#fff}
+.nav button[aria-selected="true"]::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:#7d98ff}
+.usercard{border-top:1px solid #1a2840;padding-top:14px;display:flex;flex-direction:column;gap:12px}
+.usercard .nm{color:#fff;font-weight:600;font-size:14px;overflow-wrap:anywhere;line-height:1.25}
+.usercard .tools{display:flex;gap:8px}
+.usercard .btn{background:var(--side-hi);color:var(--side-fg);border:0;flex:1;padding:8px}
+.usercard .btn:hover{color:#fff;filter:none}
+.content{min-width:0;padding:30px max(28px,env(safe-area-inset-right,0px)) 60px 32px}
+.page{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px;animation:rise .35s both}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.head p{margin:6px 0 0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--side)}
+@media(max-width:860px){
+  .app{grid-template-columns:1fr}
+  .side{position:sticky;top:env(safe-area-inset-top,0px);height:auto;z-index:6;flex-direction:row;align-items:center;gap:10px;padding:10px max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px))}
+  .brandrow b{display:none}
+  .nav{flex-direction:row;overflow-x:auto;gap:2px}.nav .lbl{display:none}
+  .nav button{white-space:nowrap;padding:9px 11px}.nav button span{display:none}
+  .nav button[aria-selected="true"] span{display:inline}
+  .nav button[aria-selected="true"]::before{display:none}
+  .usercard{border:0;padding:0;flex-direction:row}.usercard .id{display:none}.usercard .btn span{display:none}
+  .content{padding:22px max(16px,env(safe-area-inset-right,0px)) 50px max(16px,env(safe-area-inset-left,0px))}
+}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== widgets ===== */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;justify-content:space-between;gap:10px;box-shadow:var(--shadow)}
+.tile b{display:block;font:800 2.1rem var(--f-display);line-height:1}
+.tile .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.bcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);display:flex;gap:16px;align-items:center;position:relative;overflow:hidden}
+.bcard::after{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--bc)}
+.bcard h3{color:var(--bc)}
+.bcard dl{margin:6px 0 0;display:grid;grid-template-columns:auto auto;gap:2px 14px;font-size:13px;justify-content:start}
+.bcard dt{color:var(--muted)}.bcard dd{margin:0;font-family:var(--f-mono)}
+.ring{position:relative;width:84px;height:84px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9;stroke-linecap:round}
+.ring .tr{stroke:var(--line)}
+.ring .pg{animation:ringin .9s both}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font:700 1.05rem var(--f-display)}
+.ring.big{width:150px;height:150px}.ring.big span{font-size:1.9rem}
+@keyframes ringin{from{stroke-dashoffset:var(--c)}}
+.semrow{display:grid;grid-template-columns:54px minmax(0,1fr) 34px;gap:12px;align-items:center;padding:5px 0}
+.stack{display:flex;height:16px;border-radius:5px;overflow:hidden;background:var(--surface2);gap:2px}
+.stack i{display:block;height:100%;border-radius:3px;transform-origin:left;animation:grow .7s both}
+@keyframes grow{from{transform:scaleX(0)}}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
+@media(max-width:980px){.split{grid-template-columns:1fr}}
+.search{position:relative}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);width:16px;height:16px}
+.search input{padding-left:34px}
+.pa{display:inline-flex;background:var(--surface2);border-radius:8px;padding:3px;gap:3px}
+.pa button{background:transparent;border:0;padding:5px 13px;cursor:pointer;font:500 12.5px var(--f-mono);color:var(--muted);border-radius:6px}
+.pa button[data-v="P"][aria-pressed="true"]{background:var(--ok);color:#fff}
+.pa button[data-v="A"][aria-pressed="true"]{background:var(--bad);color:#fff}
+.meter{height:7px;border-radius:4px;background:var(--line);overflow:hidden;min-width:70px}
+.meter i{display:block;height:100%;border-radius:4px;background:var(--ok)}
+.meter i.warn{background:var(--warn)}.meter i.low{background:var(--bad)}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font:500 12.5px var(--f-mono);padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface2)}
+/* timetable */
+.tt{min-width:820px;border-collapse:separate;border-spacing:6px}
+.tt th{border:0;padding:6px;text-align:center}
+.tt th.today{color:var(--accent)}
+.tt th.pl{text-align:left;white-space:nowrap}
+.tt td{border:0;padding:0;background:transparent}
+.tt tbody tr:hover td{background:transparent}
+.tt .slot{background:var(--surface2);border-radius:9px;min-height:46px;padding:10px;font-weight:500;font-size:13.5px;display:flex;align-items:center;border:1px solid transparent}
+.tt .slot.free{color:var(--muted);font-weight:400}
+.tt .slot.today{border-color:var(--accent);background:var(--accent-soft)}
+.tt .slot.now{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.tt input{background:var(--surface2);border:1px solid transparent;border-radius:9px;padding:11px 10px;min-width:96px;font-size:13.5px}
+.tt input:focus{border-color:var(--accent);background:var(--surface)}
+.today-list{display:flex;flex-direction:column;gap:8px}
+.today-list div{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--surface2)}
+.today-list div.now{background:var(--accent);color:var(--accent-fg)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:10px;z-index:20;font-weight:500;box-shadow:var(--shadow)}
+</style>
+
+<div id="app"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+(function(){
+const BR=['CSE','ECE','AMT'], SEMS=[1,2,3,4,5,6];
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat'];
+const PERIODS=['9:00','9:50','10:40','11:50','12:40','1:30'], STARTS=[540,590,640,710,760,810];
+const QS=['Name of your first school','Name of your favourite teacher','City where you were born','Name of your first pet'];
+const KEY='campusdesk.v1', ROLL_RE=/^\d{5}-[a-z]{2}-\d{3}$/i, ROLL_CODE={CSE:'cs',ECE:'ec',AMT:'am'};
+let db, session=null, ui={tab:null,branch:'CSE',sem:1,date:today(),authRole:'student',authMode:'login',edit:null,del:null,draft:{},err:'',q:''};
+
+const IC={
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+ users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+ user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+ check:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+ clip:'<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 14l2 2 4-4"/>',
+ cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+ sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+ moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+ out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+ book:'<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>'
+};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function uid(){return Math.random().toString(36).slice(2,10)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return {siteName:'Campus Desk',users:[],att:{},lecAtt:{},tt:{}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+function loadSession(){try{return sessionStorage.getItem(KEY+'.s')}catch(e){return null}}
+function setSession(v){session=v;try{v?sessionStorage.setItem(KEY+'.s',v):sessionStorage.removeItem(KEY+'.s')}catch(e){}}
+async function hash(p){
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('cd:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  catch(e){let h=5381;for(const c of 'cd:'+p)h=((h<<5)+h+c.charCodeAt(0))|0;return 'x'+h}
+}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2400)}
+const me=()=>db.users.find(u=>u.id===session);
+const principal=()=>db.users.find(u=>u.role==='principal');
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const bc=b=>`var(--b-${String(b).toLowerCase()})`;
+const initials=n=>n.replace(/^(Prof|Dr|Mr|Ms|Mrs)\.?\s+/i,'').split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const avatar=u=>`<span class="avatar" style="background:${u.branch?bc(u.branch):'var(--accent)'}${u.branch?'':''}">${esc(initials(u.name))}</span>`;
+const colour=p=>p>=75?'var(--ok)':p>=60?'var(--warn)':'var(--bad)';
+function ring(p,big,has=true){
+  const size=big?150:84,r=(size-14)/2,c=+(2*Math.PI*r).toFixed(1);
+  return `<div class="ring ${big?'big':''}"><svg viewBox="0 0 ${size} ${size}"><circle class="tr" cx="${size/2}" cy="${size/2}" r="${r}"/><circle class="pg" cx="${size/2}" cy="${size/2}" r="${r}" stroke="${has?colour(p):'var(--line)'}" stroke-dasharray="${c}" stroke-dashoffset="${(c*(1-(has?p:0)/100)).toFixed(1)}" style="--c:${c}"/></svg><span>${has?p+'%':'—'}</span></div>`;
+}
+const validRoll=r=>ROLL_RE.test(r);
+const normRoll=r=>r.trim().toLowerCase();
+function rollTaken(roll,exceptId){return db.users.some(x=>x.role==='student'&&(x.roll||'').toLowerCase()===roll.toLowerCase()&&x.id!==exceptId)}
+function nowPeriod(){const d=new Date(),m=d.getHours()*60+d.getMinutes();return STARTS.findIndex(s=>m>=s&&m<s+50)}
+const todayDay=()=>DAYS[(new Date().getDay()+6)%7];  // Sun -> undefined
+function attSummary(store,id){
+  let p=0,t=0;const hist=[];
+  Object.keys(store).sort().forEach(d=>{const v=store[d][id];if(v){t++;if(v==='P')p++;hist.push([d,v])}});
+  return {p,t,pc:pct(p,t),hist:hist.reverse()};
+}
+
+/* ================= AUTH ================= */
+const sidePanel=(h,p)=>`<div class="auth-side"><div><div class="logo">${esc(db.siteName[0]||'C').toUpperCase()}</div><h1>${esc(db.siteName)}</h1></div><p>${p}</p>
+  <div class="feat"><div>${ic('users')}Accounts managed branch by branch</div><div>${ic('check')}Daily attendance for students and lecturers</div><div>${ic('cal')}Timetables for all six semesters</div></div>
+  <div class="chips">${BR.map(b=>`<span>${b}</span>`).join('')}<span>SEM 1–6</span></div></div>`;
+const secPair=async d=>({q:d.question,a:await hash('ans:'+(d.answer||'').trim().toLowerCase())});
+const qOptions=sel=>QS.map(q=>`<option ${q===sel?'selected':''}>${q}</option>`).join('');
+function authView(){return ui.authMode==='signup'?createView():ui.authMode==='forgot'?forgotView():loginView()}
+function forgotView(){
+  const r=ui.authRole,isS=r==='student',fp=ui.fp||(ui.fp={step:1}),u=fp.id&&db.users.find(x=>x.id===fp.id);
+  return `<div class="auth"><div class="auth-card">${sidePanel('','Reset your password by answering the security question you chose when you created your account.')}
+    <div class="auth-main">
+      <a href="#" data-act="authmode" data-v="login" class="mono" style="color:var(--accent);text-decoration:none;font-size:13px">← Back to sign in</a>
+      <div><h2>Forgot password</h2><p class="muted" style="margin:6px 0 0">${fp.step===1?'Tell us which account to recover.':'Answer your security question and choose a new password.'}</p></div>
+      ${fp.step===1?`<div class="seg">${['student','lecturer','principal'].map(x=>`<button type="button" data-act="authrole" data-v="${x}" aria-pressed="${r===x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>
+      <form class="form" data-form="fp1" autocomplete="off"><label>${isS?'Roll number':'Username'}<input id="f-ident" name="ident" required autocapitalize="none" ${isS?'placeholder="25189-cs-015"':''}></label>
+        <div class="err">${esc(ui.err)}</div><button class="btn" type="submit">Continue</button></form>`
+      :`<form class="form" data-form="fp2" autocomplete="off"><div class="panel" style="box-shadow:none;background:var(--surface2)"><div class="muted" style="font-size:12.5px">Security question for ${esc(u?u.name:'')}</div><div style="font-weight:600">${esc(u?u.q:'')}</div></div>
+        <label>Your answer<input id="f-ans" name="answer" required></label>
+        <div class="row"><label>New password<input id="f-new" name="password" type="password" required minlength="4"></label><label>Confirm password<input id="f-new2" name="password2" type="password" required minlength="4"></label></div>
+        <div class="err">${esc(ui.err)}</div><button class="btn" type="submit">Change password</button></form>`}
+    </div></div></div>`;
+}
+async function doForgot(f,step){
+  const d=Object.fromEntries(new FormData(f));ui.err='';const fp=ui.fp||(ui.fp={step:1,tries:0});
+  if(step===1){
+    const id=d.ident.trim().toLowerCase();
+    const u=db.users.find(x=>x.role===ui.authRole&&(ui.authRole==='student'?(x.roll||'').toLowerCase()===id:x.username===id));
+    if(!u){ui.err='No '+ui.authRole+' account matches that.';return render()}
+    if(!u.q||!u.a){ui.err=u.role==='principal'?'This account has no security question, so the password cannot be reset here.':'This account has no security question. Ask the principal or your branch lecturer to reset your password.';return render()}
+    ui.fp={step:2,id:u.id,tries:0};return render();
+  }
+  const u=db.users.find(x=>x.id===fp.id);if(!u){ui.fp={step:1};return render()}
+  if((fp.tries||0)>=5){ui.err='Too many wrong answers. Ask the principal to reset your password.';return render()}
+  if(d.password!==d.password2){ui.err='The two passwords do not match.';return render()}
+  if(u.a!==await hash('ans:'+d.answer.trim().toLowerCase())){fp.tries=(fp.tries||0)+1;ui.err='That answer does not match.';return render()}
+  u.pass=await hash(d.password);save();ui.fp=null;ui.authMode='login';toast('Password changed. Sign in with the new one.');render();
+}
+function accountPanels(u){
+  return `<form class="panel form" data-form="pw"><h3>Change my password</h3><div class="row"><label>New password<input id="s-pw" name="pw" type="password" minlength="4" required></label><button class="btn fit" type="submit">Update</button></div></form>
+  <form class="panel form" data-form="sec"><h3>Security question</h3><p class="muted" style="margin:0">Used by "Forgot password" on the sign-in screen. ${u.q?'Currently set.':'Not set yet.'}</p>
+    <div class="row"><label>Question<select id="s-q" name="question">${qOptions(u.q)}</select></label><label>Answer<input id="s-a" name="answer" required placeholder="${u.q?'Enter a new answer':''}"></label><button class="btn fit" type="submit">Save</button></div></form>`;
+}
+function loginView(){
+  const r=ui.authRole,hasP=!!principal(),isS=r==='student',noP=r==='principal'&&!hasP;
+  return `<div class="auth"><div class="auth-card">${sidePanel('', 'Accounts, attendance and semester timetables for every branch in one place.')}
+    <div class="auth-main">
+      <div class="seg" role="tablist">${['student','lecturer','principal'].map(x=>`<button type="button" data-act="authrole" data-v="${x}" aria-pressed="${r===x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>
+      <div><h2>${r[0].toUpperCase()+r.slice(1)} sign in</h2><p class="muted" style="margin:6px 0 0">${isS?'Sign in with your roll number and password.':'Use the username and password for your account.'}</p></div>
+      ${noP?`<div class="empty">No principal account exists yet.<br><br><button class="btn" data-act="authmode" data-v="signup">Create the principal account</button></div>`:`
+      <form class="form" data-form="auth" data-mode="login" autocomplete="off">
+        <label>${isS?'Roll number':'Username'}<input id="a-ident" name="ident" required autocapitalize="none" ${isS?'placeholder="25189-cs-015"':''}></label>
+        <label>Password<input id="a-pass" name="password" type="password" required minlength="4"></label>
+        <div style="text-align:right;margin-top:-6px"><a href="#" data-act="authmode" data-v="forgot" style="color:var(--accent);font-size:13px;font-weight:600">Forgot password?</a></div>
+        <div class="err">${esc(ui.err)}</div>
+        <button class="btn" type="submit">Sign in</button>
+      </form>`}
+      ${r!=='principal'||!hasP?`<div class="muted" style="font-size:14px">New here? <a href="#" data-act="authmode" data-v="signup" style="color:var(--accent);font-weight:600">Create an account</a></div>`:''}
+    </div></div></div>`;
+}
+function createView(){
+  const hasP=!!principal();
+  if(ui.authRole==='principal'&&hasP)ui.authRole='student';
+  const r=ui.authRole,isS=r==='student';
+  const opts=[['student','Student','Roll number, branch, semester'],['lecturer','Lecturer','Branch and username'],['principal','Principal',hasP?'Already created. Only one allowed.':'The one account that runs the college']];
+  return `<div class="create"><div class="auth-card">${sidePanel('', 'Create your account to get started. Your branch decides what you can see.')}
+    <div class="auth-main">
+      <a href="#" data-act="authmode" data-v="login" class="mono" style="color:var(--accent);text-decoration:none;font-size:13px">← Back to sign in</a>
+      <div><h2>Create an account</h2><p class="muted" style="margin:6px 0 0">Choose who you are, then fill in your details.</p></div>
+      <div class="roles">${opts.map(o=>`<button type="button" class="rolebtn" data-act="authrole" data-v="${o[0]}" aria-pressed="${r===o[0]}" ${o[0]==='principal'&&hasP?'disabled':''}><b>${o[1]}</b><span>${o[2]}</span></button>`).join('')}</div>
+      <form class="form" data-form="auth" data-mode="signup" autocomplete="off">
+        <div class="row"><label>Full name<input id="a-name" name="name" required></label><label>Username<input id="a-user" name="username" required autocapitalize="none"></label></div>
+        ${r!=='principal'?`<div class="row"><label>Branch<select id="a-branch" name="branch">${BR.map(b=>`<option>${b}</option>`).join('')}</select></label>
+          ${isS?`<label>Semester<select id="a-sem" name="sem">${SEMS.map(s=>`<option>${s}</option>`).join('')}</select></label>`:''}</div>`:''}
+        ${isS?`<label>Roll number<input id="a-roll" name="roll" required placeholder="25189-cs-015" pattern="\\d{5}-[A-Za-z]{2}-\\d{3}" title="Format: 25189-cs-015" autocapitalize="none"></label>`:''}
+        <div class="row"><label>Security question<select id="a-q" name="question">${qOptions()}</select></label><label>Answer<input id="a-ans" name="answer" required></label></div>
+        <div class="row"><label>Password<input id="a-pass" name="password" type="password" required minlength="4"></label><label>Confirm password<input id="a-pass2" name="password2" type="password" required minlength="4"></label></div>
+        <div class="err">${esc(ui.err)}</div>
+        <button class="btn" type="submit">Create ${r} account</button>
+      </form></div></div></div>`;
+}
+async function doAuth(f){
+  const mode=f.dataset.mode,d=Object.fromEntries(new FormData(f));
+  const pw=await hash(d.password||'');ui.err='';
+  if(mode==='login'){
+    const id=(d.ident||'').trim().toLowerCase();
+    const u=db.users.find(x=>x.role===ui.authRole&&(ui.authRole==='student'?(x.roll||'').toLowerCase()===id:x.username===id));
+    if(!u||u.pass!==pw){ui.err=ui.authRole==='student'?'Roll number or password is wrong.':'Username or password is wrong.';return render()}
+    setSession(u.id);ui.tab=null;ui._semSet=0;return render();
+  }
+  const username=(d.username||'').trim().toLowerCase(),role=ui.authRole;
+  if(d.password!==d.password2){ui.err='The two passwords do not match.';return render()}
+  if(db.users.some(x=>x.username===username)){ui.err='That username is taken. Pick another.';return render()}
+  if(role==='principal'){
+    if(principal()){ui.err='A principal account already exists.';return render()}
+    const u={id:uid(),role,name:d.name.trim(),username,pass:pw,...await secPair(d)};
+    db.users.push(u);save();setSession(u.id);ui.tab=null;ui.authMode='login';return render();
+  }
+  const u={id:uid(),role,name:d.name.trim(),username,pass:pw,branch:d.branch,...await secPair(d)};
+  if(role==='student'){
+    const roll=normRoll(d.roll||'');
+    if(!validRoll(roll)){ui.err='Roll number must look like 25189-cs-015.';return render()}
+    if(rollTaken(roll)){ui.err='That roll number already has an account.';return render()}
+    u.sem=+d.sem;u.roll=roll;
+  }
+  db.users.push(u);save();setSession(u.id);ui.tab=null;ui._semSet=0;ui.authMode='login';toast('Account created');render();
+}
+
+/* ================= SHELL ================= */
+const TABS={
+  principal:[['overview','Overview','grid'],['lecturers','Lecturers','users'],['students','Students','user'],['attstu','Student attendance','check'],['attlec','Lecturer attendance','clip'],['tt','Timetable','cal'],['settings','Settings','sliders']],
+  lecturer:[['students','Students','user'],['attstu','Student attendance','check'],['tt','Timetable','cal'],['myatt','My attendance','clip'],['account','Account','sliders']],
+  student:[['myatt','My attendance','check'],['tt','Timetable','cal'],['profile','Profile','user']]
+};
+function shell(){
+  const u=me(),tabs=TABS[u.role];if(!ui.tab||!tabs.some(t=>t[0]===ui.tab))ui.tab=tabs[0][0];
+  if(u.role!=='principal'&&u.branch)ui.branch=u.branch;
+  if(u.role==='student'&&!ui._semSet){ui.sem=u.sem;ui._semSet=1}
+  const views={overview,lecturers:()=>people('lecturer'),students:()=>people('student'),attstu:()=>markAtt('student'),attlec:()=>markAtt('lecturer'),tt:timetable,settings,myatt:myAtt,profile,account:()=>`<div class="head"><h2>Account</h2></div>${accountPanels(me())}`};
+  return `<div class="app"><aside class="side">
+    <div class="brandrow"><div class="logo">${esc(db.siteName[0]||'C').toUpperCase()}</div><b>${esc(db.siteName)}</b></div>
+    <nav class="nav" role="tablist"><div class="lbl">${u.role} menu</div>${tabs.map(t=>`<button role="tab" data-act="tab" data-v="${t[0]}" aria-selected="${ui.tab===t[0]}" title="${t[1]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('')}</nav>
+    <div class="usercard"><div class="who id">${avatar(u)}<div><div class="nm">${esc(u.name)}</div><span class="tag">${u.role}${u.branch?' · '+u.branch:''}</span></div></div>
+      <div class="tools"><button class="btn" data-act="theme" title="Switch theme" aria-label="Switch theme">${ic('moon')}</button><button class="btn" data-act="logout" aria-label="Sign out">${ic('out')}<span>Sign out</span></button></div></div>
+  </aside><section class="content"><div class="page" id="page">${views[ui.tab]()}</div></section></div>`;
+}
+function branchPicker(){
+  const u=me();
+  if(u.role!=='principal')return `<label>Branch<input value="${u.branch}" disabled></label>`;
+  return `<label>Branch<select id="f-branch" data-act="branch">${BR.map(b=>`<option ${b===ui.branch?'selected':''}>${b}</option>`).join('')}</select></label>`;
+}
+function semPicker(all){
+  return `<label>Semester<select id="f-sem" data-act="sem">${all?`<option value="0" ${!ui.sem?'selected':''}>All</option>`:''}${SEMS.map(s=>`<option value="${s}" ${s===ui.sem?'selected':''}>Sem ${s}</option>`).join('')}</select></label>`;
+}
+const filt=(role)=>db.users.filter(x=>x.role===role&&x.branch===ui.branch&&(role!=='student'||!ui.sem||x.sem===ui.sem));
+
+/* ================= PRINCIPAL OVERVIEW ================= */
+function overview(){
+  const L=db.users.filter(u=>u.role==='lecturer'),S=db.users.filter(u=>u.role==='student');
+  const h=new Date().getHours(),greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const dstr=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const t=db.att[today()]||{};
+  const cards=BR.map(b=>{
+    const l=L.filter(u=>u.branch===b).length,st=S.filter(u=>u.branch===b);
+    const marked=st.filter(s=>t[s.id]),pr=marked.filter(s=>t[s.id]==='P').length,p=pct(pr,marked.length);
+    return `<div class="bcard" style="--bc:${bc(b)}">${ring(p,false,marked.length>0)}<div><h3>${b}</h3><dl><dt>Lecturers</dt><dd>${l}</dd><dt>Students</dt><dd>${st.length}</dd><dt>Today</dt><dd>${marked.length?pr+'/'+marked.length+' present':'not marked'}</dd></dl></div></div>`}).join('');
+  const counts=SEMS.map(s=>BR.map(b=>S.filter(x=>x.branch===b&&x.sem===s).length));
+  const max=Math.max(1,...counts.map(c=>c.reduce((a,b)=>a+b,0)));
+  const sems=SEMS.map((s,i)=>{const tot=counts[i].reduce((a,b)=>a+b,0);
+    return `<div class="semrow"><span class="mono muted">SEM ${s}</span><div class="stack" style="width:${Math.max(tot/max*100,tot?4:0)}%;min-width:${tot?6:0}px">${BR.map((b,j)=>counts[i][j]?`<i style="flex:${counts[i][j]};background:${bc(b)}" title="${b}: ${counts[i][j]}"></i>`:'').join('')}</div><span class="mono" style="text-align:right">${tot}</span></div>`}).join('');
+  return `<div class="head"><div><div class="mono muted" style="font-size:12px;letter-spacing:.08em">${dstr.toUpperCase()}</div><h2>${greet}, ${esc(me().name.replace(/^(Prof|Dr|Mr|Ms|Mrs)\.?\s+/i,'').split(' ')[0])}</h2></div></div>
+  <div class="tiles"><div class="tile"><div><b>${L.length}</b><span class="muted">Lecturers</span></div><div class="ic">${ic('users')}</div></div>
+  <div class="tile"><div><b>${S.length}</b><span class="muted">Students</span></div><div class="ic">${ic('user')}</div></div>
+  <div class="tile"><div><b>${BR.length}</b><span class="muted">Branches</span></div><div class="ic">${ic('book')}</div></div>
+  <div class="tile"><div><b>${Object.keys(db.att).length}</b><span class="muted">Days recorded</span></div><div class="ic">${ic('check')}</div></div></div>
+  <div class="cols3">${cards}</div>
+  <div class="panel"><div class="head" style="margin-bottom:12px"><h3>Students by semester</h3><div class="legend">${BR.map(b=>`<span style="--c:${bc(b)}">${b}</span>`).join('')}</div></div>${S.length?sems:'<div class="empty">Add students to see how each semester fills up.</div>'}</div>
+  ${db.users.length<2?`<div class="panel"><h3>Start with sample data</h3><p class="muted">Adds lecturers and students in each branch with the password <span class="mono">demo123</span>. Students sign in with roll numbers such as <span class="mono">25189-cs-001</span>. Their security answer is <span class="mono">demo</span>. You can delete them any time.</p><button class="btn" data-act="seed">Load sample data</button></div>`:''}`;
+}
+async function seed(){
+  const pw=await hash('demo123'),qa={q:QS[0],a:await hash('ans:demo')};const names=[['Asha Rao','Vikram Nair','Meena Iyer'],['Rahul Verma','Sana Khan','Kiran Patel'],['Divya Menon','Arjun Das','Neha Singh']];
+  BR.forEach((b,i)=>{
+    db.users.push({id:uid(),role:'lecturer',name:'Prof. '+names[i][0],username:'lec.'+b.toLowerCase(),pass:pw,branch:b,...qa});
+    [names[i][1],names[i][2],'Ishaan Reddy','Tara Joseph','Pooja Shah','Nikhil Rao'].forEach((n,j)=>db.users.push({id:uid(),role:'student',name:n,username:b.toLowerCase()+'.s'+(j+1),pass:pw,branch:b,...qa,sem:(j%6)+1,roll:'25189-'+ROLL_CODE[b]+'-'+String(j+1).padStart(3,'0')}));
+  });
+  save();toast('Sample data added');render();
+}
+
+/* ================= PEOPLE ================= */
+function people(role){
+  const isS=role==='student',q=ui.q.trim().toLowerCase();
+  const list=filt(role).filter(x=>!q||x.name.toLowerCase().includes(q)||x.username.includes(q)||(x.roll||'').includes(q));
+  const e=ui.edit?db.users.find(x=>x.id===ui.edit&&x.role===role):null;
+  return `<div class="head"><div><h2>${isS?'Students':'Lecturers'}</h2><p class="muted">${ui.branch}${isS&&ui.sem?' · Semester '+ui.sem:''} · ${filt(role).length} account${filt(role).length===1?'':'s'}</p></div>
+    <div class="row" style="max-width:380px;flex:1">${branchPicker()}${isS?semPicker(true):''}</div></div>
+  <div class="split"><div class="panel" style="padding:8px 8px 4px">
+    <div class="search" style="padding:10px 10px 6px">${ic('search')}<input id="f-search" data-act="search" placeholder="Search by name, ${isS?'roll number, ':''}username" value="${esc(ui.q)}" style="padding-left:34px"></div>
+    <div class="scroll">${list.length?`<table><thead><tr><th>Name</th>${isS?'<th>Roll no.</th><th>Sem</th>':'<th>Username</th>'}<th></th></tr></thead><tbody>${list.map(x=>`<tr><td><div class="who">${avatar(x)}<div><div style="font-weight:600">${esc(x.name)}</div><div class="mono muted" style="font-size:12px">${esc(x.username)}</div></div></div></td>${isS?`<td class="mono">${esc(x.roll||'—')}</td><td class="mono">${x.sem}</td>`:`<td class="mono">${esc(x.username)}</td>`}
+    <td style="text-align:right;white-space:nowrap"><button class="btn ghost sm" data-act="edit" data-id="${x.id}">Edit</button> ${ui.del===x.id?`<button class="btn danger sm" data-act="delyes" data-id="${x.id}">Confirm</button>`:`<button class="btn ghost sm" data-act="del" data-id="${x.id}">Delete</button>`}</td></tr>`).join('')}</tbody></table>`:`<div class="empty" style="margin:10px">${q?'No match for that search.':`No ${role}s in ${ui.branch}${isS&&ui.sem?' semester '+ui.sem:''} yet. Add the first one.`}</div>`}</div></div>
+  <form class="panel form" data-form="person" data-role="${role}" id="person-form">
+    <h3>${e?'Edit '+esc(e.name):'Add '+(isS?'student':'lecturer')}</h3><div class="muted" style="font-size:13px;margin-top:-8px">Branch: ${ui.branch}</div>
+    <label>Full name<input id="p-name" name="name" required value="${e?esc(e.name):''}"></label>
+    ${isS?`<label>Roll number<input id="p-roll" name="roll" required placeholder="25189-${ROLL_CODE[ui.branch]}-015" pattern="\\d{5}-[A-Za-z]{2}-\\d{3}" title="Format: 25189-cs-015" value="${e?esc(e.roll||''):''}"></label>`:''}
+    <label>Username<input id="p-user" name="username" required value="${e?esc(e.username):''}"></label>
+    <label>${e?'New password (optional)':'Password'}<input id="p-pass" name="password" type="password" ${e?'':'required'} minlength="4"></label>
+    ${isS?`<label>Semester<select id="p-sem" name="sem">${SEMS.map(s=>`<option ${e&&e.sem===s?'selected':''}>${s}</option>`).join('')}</select></label>`:''}
+    <div class="err">${esc(ui.err)}</div>
+    <div class="row"><button class="btn" type="submit">${e?'Save changes':'Add account'}</button>${e?'<button class="btn ghost" type="button" data-act="canceledit">Cancel</button>':''}</div>
+  </form></div>`;
+}
+async function savePerson(f){
+  const d=Object.fromEntries(new FormData(f)),role=f.dataset.role,username=d.username.trim().toLowerCase();ui.err='';
+  const e=ui.edit?db.users.find(x=>x.id===ui.edit):null;
+  if(db.users.some(x=>x.username===username&&(!e||x.id!==e.id))){ui.err='That username is taken.';return render()}
+  let roll='';
+  if(role==='student'){roll=normRoll(d.roll||'');
+    if(!validRoll(roll)){ui.err='Roll number must look like 25189-cs-015.';return render()}
+    if(rollTaken(roll,e&&e.id)){ui.err='That roll number already has an account.';return render()}}
+  if(e){e.name=d.name.trim();e.username=username;if(d.password)e.pass=await hash(d.password);if(role==='student'){e.sem=+d.sem;e.roll=roll}}
+  else{const n={id:uid(),role,name:d.name.trim(),username,pass:await hash(d.password),branch:ui.branch};if(role==='student'){n.sem=+d.sem;n.roll=roll}db.users.push(n)}
+  ui.edit=null;save();toast(e?'Changes saved':'Account added');render();
+}
+
+/* ================= ATTENDANCE ================= */
+function markAtt(role){
+  const isS=role==='student',store=isS?db.att:db.lecAtt,list=filt(role),saved=store[ui.date]||{};
+  const cur=id=>ui.draft[id]||saved[id]||'';
+  const present=list.filter(x=>cur(x.id)==='P').length,absent=list.filter(x=>cur(x.id)==='A').length;
+  return `<div class="head"><div><h2>${isS?'Student':'Lecturer'} attendance</h2><p class="muted">Pick the day, mark each person, then save.</p></div></div>
+  <div class="panel"><div class="row">${branchPicker()}${isS?semPicker(true):''}<label>Date<input id="f-date" type="date" value="${ui.date}" max="${today()}" data-act="date"></label></div></div>
+  <div class="panel">${list.length?`<div class="head" style="margin-bottom:12px"><div class="chip-row"><span class="pill" style="color:var(--ok)">${present} present</span><span class="pill" style="color:var(--bad)">${absent} absent</span><span class="pill">${list.length-present-absent} unmarked</span></div>
+    <button class="btn ghost sm" data-act="allP">Mark all present</button></div>
+    <div class="scroll"><table style="min-width:520px"><thead><tr><th>Name</th>${isS?'<th>Roll no.</th>':''}<th>Overall</th><th>${ui.date}</th></tr></thead><tbody>${list.map(x=>{const s=attSummary(store,x.id);return `<tr><td><div class="who">${avatar(x)}<span style="font-weight:600">${esc(x.name)}</span></div></td>${isS?`<td class="mono">${esc(x.roll||'—')}</td>`:''}
+    <td style="min-width:110px">${s.t?`<div class="mono" style="font-size:12.5px;margin-bottom:4px">${s.pc}%</div><div class="meter"><i class="${s.pc<60?'low':s.pc<75?'warn':''}" style="width:${s.pc}%"></i></div>`:'<span class="muted">—</span>'}</td>
+    <td><span class="pa">${['P','A'].map(v=>`<button type="button" data-act="mark" data-id="${x.id}" data-v="${v}" aria-pressed="${cur(x.id)===v}">${v==='P'?'Present':'Absent'}</button>`).join('')}</span></td></tr>`}).join('')}</tbody></table></div>
+    <div style="margin-top:16px"><button class="btn" data-act="saveatt" data-role="${role}">${ic('check')}Save attendance for ${ui.date}</button></div>`
+    :`<div class="empty">No ${role}s in ${ui.branch}${isS&&ui.sem?' semester '+ui.sem:''} to mark.</div>`}</div>`;
+}
+function saveAtt(role){
+  const isS=role==='student',key=isS?'att':'lecAtt',list=filt(role);
+  db[key][ui.date]=db[key][ui.date]||{};
+  list.forEach(x=>{if(ui.draft[x.id])db[key][ui.date][x.id]=ui.draft[x.id]});
+  ui.draft={};save();toast('Attendance saved');render();
+}
+function myAtt(){
+  const u=me(),isS=u.role==='student',s=attSummary(isS?db.att:db.lecAtt,u.id);
+  const need=s.pc<75&&s.t?Math.ceil((0.75*s.t-s.p)/0.25):0;
+  let todayCard='';
+  if(isS){
+    const t=db.tt[u.branch+'-'+u.sem]||{},d=todayDay(),np=nowPeriod();
+    todayCard=`<div class="panel"><h3 style="margin-bottom:12px">Today's classes${d?' · '+d:''}</h3>${d?`<div class="today-list">${PERIODS.map((p,i)=>`<div class="${np===i?'now':''}"><span class="mono" style="min-width:62px">P${i+1} · ${p}</span><span>${esc(t[d+'-'+i]||'Free')}</span></div>`).join('')}</div>`:'<div class="empty">No classes on Sunday.</div>'}</div>`;
+  }
+  return `<div class="head"><div><h2>My attendance</h2><p class="muted">${esc(u.name)}${isS?' · '+esc(u.roll||'')+' · '+u.branch+' sem '+u.sem:' · '+u.branch}</p></div></div>
+  <div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+  <div class="panel" style="display:flex;gap:22px;align-items:center;flex-wrap:wrap">${ring(s.pc,true,s.t>0)}<div class="chip-row" style="flex-direction:column;align-items:flex-start"><div><b class="mono" style="font-size:1.5rem">${s.p}</b> <span class="muted">days present</span></div><div><b class="mono" style="font-size:1.5rem">${s.t-s.p}</b> <span class="muted">days absent</span></div>
+    ${s.t?(need?`<span class="tag bad">Attend ${need} more day${need>1?'s':''} to reach 75%</span>`:'<span class="tag ok">Above 75%</span>'):''}</div></div>
+  ${todayCard||''}</div>
+  <div class="panel scroll"><h3 style="margin-bottom:8px">History</h3>${s.t?`<table style="min-width:300px"><thead><tr><th>Date</th><th>Status</th></tr></thead><tbody>${s.hist.map(h=>`<tr><td class="mono">${h[0]}</td><td><span class="tag ${h[1]==='P'?'ok':'bad'}">${h[1]==='P'?'Present':'Absent'}</span></td></tr>`).join('')}</tbody></table>`:`<div class="empty">No attendance has been recorded for you yet.</div>`}</div>`;
+}
+function profile(){
+  const u=me();
+  return `<div class="head"><h2>Profile</h2></div><div class="panel"><div class="who" style="margin-bottom:18px">${avatar(u)}<h3>${esc(u.name)}</h3></div><div class="cols3">
+  ${[['Roll number',u.roll||'—'],['Username',u.username],['Branch',u.branch],['Semester',u.sem]].map(r=>`<div><div class="muted" style="font-size:12.5px">${r[0]}</div><div class="mono" style="font-weight:500;font-size:1.05rem">${esc(r[1])}</div></div>`).join('')}</div></div>${accountPanels(u)}`;
+}
+
+/* ================= TIMETABLE ================= */
+function timetable(){
+  if(!ui.sem)ui.sem=1;
+  const u=me(),canEdit=u.role!=='student',t=db.tt[ui.branch+'-'+ui.sem]||{},td=todayDay(),np=nowPeriod();
+  return `<div class="head"><div><h2>Timetable</h2><p class="muted">${ui.branch} · Semester ${ui.sem}</p></div><div class="row" style="max-width:380px;flex:1">${u.role==='student'?`<label>Branch<input value="${u.branch}" disabled></label>`:branchPicker()}${semPicker(false)}</div></div>
+  <form class="panel" data-form="tt"><div class="scroll"><table class="tt"><thead><tr><th></th>${DAYS.map(d=>`<th class="${d===td?'today':''}">${d}${d===td?' · today':''}</th>`).join('')}</tr></thead><tbody>
+  ${PERIODS.map((p,i)=>`<tr><th class="pl mono">P${i+1}<br><span style="font-weight:400">${p}</span></th>${DAYS.map(d=>{const v=t[d+'-'+i]||'';
+    return canEdit?`<td><input id="tt-${d}-${i}" name="${d}-${i}" value="${esc(v)}" placeholder="Subject"></td>`
+    :`<td><div class="slot ${v?'':'free'} ${d===td?'today':''} ${d===td&&np===i&&v?'now':''}">${esc(v)||'Free'}</div></td>`}).join('')}</tr>`).join('')}
+  </tbody></table></div>
+  ${canEdit?`<div style="margin-top:14px"><button class="btn" type="submit">${ic('check')}Save timetable</button></div>`:'<p class="muted" style="margin:12px 0 0;font-size:13px">Your lecturers and the principal keep this timetable up to date.</p>'}</form>`;
+}
+function saveTT(f){
+  const d=Object.fromEntries(new FormData(f)),t={};
+  Object.keys(d).forEach(k=>{if(d[k].trim())t[k]=d[k].trim()});
+  db.tt[ui.branch+'-'+ui.sem]=t;save();toast('Timetable saved');render();
+}
+
+/* ================= SETTINGS ================= */
+function settings(){
+  const p=me();
+  return `<div class="head"><h2>Settings</h2></div>
+  <form class="panel form" data-form="site"><h3>Website name</h3><p class="muted" style="margin:0">Shown on every login screen and in the sidebar. Only the principal can change it.</p>
+    <div class="row"><label>Name<input id="s-name" name="name" required maxlength="40" value="${esc(db.siteName)}"></label><button class="btn fit" type="submit">Rename</button></div></form>
+  ${accountPanels(p)}
+  <div class="panel muted" style="font-size:13px">Signed in as ${esc(p.name)}. This is the only principal account. Data in this demo is stored in this browser.</div>`;
+}
+
+/* ================= RENDER & EVENTS ================= */
+function render(){document.getElementById('app').innerHTML=(session&&me())?shell():authView()}
+function setTheme(){
+  const el=document.documentElement,dark=el.dataset.theme?el.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+  el.dataset.theme=dark?'light':'dark';try{localStorage.setItem(KEY+'.theme',el.dataset.theme)}catch(e){}
+}
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('[data-act]');if(!el||el.tagName==='SELECT'||el.tagName==='INPUT')return;
+  const a=el.dataset.act,v=el.dataset.v,id=el.dataset.id;
+  if(el.tagName==='A')e.preventDefault();
+  if(a==='authrole'){ui.authRole=v;ui.err='';if(ui.authMode==='forgot')ui.fp={step:1,tries:0}}
+  else if(a==='authmode'){ui.authMode=v;ui.err='';if(v==='forgot')ui.fp={step:1,tries:0}}
+  else if(a==='logout'){setSession(null);ui.tab=null;ui._semSet=0;ui.draft={};ui.authMode='login'}
+  else if(a==='theme'){setTheme();return}
+  else if(a==='tab'){ui.tab=v;ui.edit=null;ui.del=null;ui.err='';ui.draft={};ui.q=''}
+  else if(a==='seed'){return seed()}
+  else if(a==='edit'){ui.edit=id;ui.err=''}
+  else if(a==='canceledit'){ui.edit=null;ui.err=''}
+  else if(a==='del'){ui.del=id}
+  else if(a==='delyes'){db.users=db.users.filter(x=>x.id!==id);ui.del=null;save();toast('Account deleted')}
+  else if(a==='mark'){ui.draft[id]=v}
+  else if(a==='allP'){filt(ui.tab==='attstu'?'student':'lecturer').forEach(x=>ui.draft[x.id]='P')}
+  else if(a==='saveatt'){return saveAtt(el.dataset.role)}
+  render();
+  if(a==='edit')document.getElementById('person-form')?.scrollIntoView({block:'center',behavior:'smooth'});
+});
+document.addEventListener('change',e=>{
+  const el=e.target,a=el.dataset.act;
+  if(a==='branch'){ui.branch=el.value;ui.draft={};ui.edit=null}
+  else if(a==='sem'){ui.sem=+el.value;ui.draft={}}
+  else if(a==='date'){ui.date=el.value||today();ui.draft={}}
+  else return;
+  render();
+});
+document.addEventListener('input',e=>{
+  const el=e.target;if(el.dataset.act!=='search')return;
+  ui.q=el.value;const pos=el.selectionStart;render();
+  const n=document.getElementById('f-search');if(n){n.focus();n.setSelectionRange(pos,pos)}
+});
+document.addEventListener('submit',async e=>{
+  const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();
+  const k=f.dataset.form;
+  if(k==='auth')return doAuth(f);
+  if(k==='fp1')return doForgot(f,1);
+  if(k==='fp2')return doForgot(f,2);
+  if(k==='sec'){const d=Object.fromEntries(new FormData(f)),u=me();Object.assign(u,await secPair(d));save();f.reset();toast('Security question saved');return render()}
+  if(k==='person')return savePerson(f);
+  if(k==='tt')return saveTT(f);
+  if(k==='site'){const n=new FormData(f).get('name').trim();if(n){db.siteName=n;save();toast('Website renamed');render()}}
+  if(k==='pw'){me().pass=await hash(new FormData(f).get('pw'));save();f.reset();toast('Password updated')}
+});
+try{const t=localStorage.getItem(KEY+'.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+db=load();session=loadSession();
+if(session&&!db.users.some(u=>u.id===session))session=null;
+render();
+})();
+</script>
+
+</body></html>
